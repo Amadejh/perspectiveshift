@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PerspectiveShift</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="sidebar.css">
+</head>
+<body>
+
+  <!-- Loading screen -->
+  <div class="loading-screen" id="loadingScreen">
+    <div class="loading-inner">
+      <div class="pulse-logo">
+        <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+          <circle cx="16" cy="16" r="6" fill="#e8c547"/>
+          <path d="M16 2v4M16 26v4M2 16h4M26 16h4M6.1 6.1l2.83 2.83M23.07 23.07l2.83 2.83M23.07 8.93l2.83-2.83M6.1 25.9l2.83-2.83" stroke="#e8c547" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <p class="loading-title">Researching across the web</p>
+      <p class="loading-sub" id="loadingStatus">Gathering sources...</p>
+      <div class="loading-bar"><div class="loading-fill" id="loadingFill"></div></div>
+      <div class="loading-sources" id="loadingSources"></div>
+    </div>
+  </div>
+
+  <!-- Error screen -->
+  <div class="error-screen hidden" id="errorScreen">
+    <div class="error-inner">
+      <div class="error-icon">&#9888;</div>
+      <h3>Analysis failed</h3>
+      <p id="errorMessage">Something went wrong. Please try again.</p>
+      <button class="retry-btn" id="retryBtn">Close</button>
+    </div>
+  </div>
+
+  <!-- Main results -->
+  <div class="results hidden" id="results">
+
+    <!-- Top bar -->
+    <div class="topbar">
+      <div class="topbar-left">
+        <div class="topbar-logo">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+            <circle cx="8" cy="8" r="3" fill="#e8c547"/>
+            <path d="M8 1v1.5M8 13.5V15M1 8h1.5M13.5 8H15M2.93 2.93l1.06 1.06M11.01 11.01l1.06 1.06M11.01 4.99l1.06-1.06M2.93 13.07l1.06-1.06" stroke="#e8c547" stroke-width="1.3" stroke-linecap="round"/>
+          </svg>
+          <span class="topbar-brand">PerspectiveShift</span>
+        </div>
+        <div class="topbar-meta">
+          <span class="topbar-source" id="topbarSource"></span>
+          <span class="topbar-sep">&#8594;</span>
+          <span class="topbar-topic" id="topbarTopic"></span>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <span class="mode-badge" id="modeBadge">Quick</span>
+        <span class="topbar-time" id="topbarTime"></span>
+        <button class="export-btn" id="exportBtn" title="Export as PDF">
+          <svg width="13" height="13" viewBox="0 0 14 14" fill="none">
+            <path d="M7 1v8M7 9L4 6M7 9l3-3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M2 10v1.5A1.5 1.5 0 0 0 3.5 13h7a1.5 1.5 0 0 0 1.5-1.5V10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+          <span>Export</span>
+        </button>
+        <button class="close-btn" id="closeBtn" title="Close (Esc)">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+            <path d="M1 1L11 11M11 1L1 11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Tab nav -->
+    <div class="tab-nav">
+      <button class="tab-btn active" data-tab="overview">
+        <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><rect x="1" y="1" width="4" height="4" rx="1" stroke="currentColor" stroke-width="1.3"/><rect x="8" y="1" width="4" height="4" rx="1" stroke="currentColor" stroke-width="1.3"/><rect x="1" y="8" width="4" height="4" rx="1" stroke="currentColor" stroke-width="1.3"/><rect x="8" y="8" width="4" height="4" rx="1" stroke="currentColor" stroke-width="1.3"/></svg>
+        Overview
+      </button>
+      <button class="tab-btn" data-tab="analysis">
+        <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M2 10L5 6l2.5 2.5L11 3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Deep Analysis
+      </button>
+      <button class="tab-btn" data-tab="bias">
+        <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><circle cx="6.5" cy="6.5" r="5" stroke="currentColor" stroke-width="1.3"/><path d="M6.5 1.5v10M1.5 6.5h10" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+        Media Landscape
+      </button>
+      <button class="tab-btn" data-tab="sources">
+        <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M2 3h9M2 6.5h6M2 10h7.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+        Sources
+      </button>
+    </div>
+
+    <!-- Tab content -->
+    <div class="tab-content">
+
+      <!-- OVERVIEW TAB -->
+      <div class="tab-panel active" id="tab-overview">
+        <div class="overview-grid">
+          <div class="overview-main">
+            <div class="tldr-block">
+              <span class="tldr-label">TL;DR</span>
+              <p class="tldr-text" id="tldrText"></p>
+            </div>
+            <div class="summary-block">
+              <h3 class="block-title">Full Summary</h3>
+              <div class="summary-text" id="summaryText"></div>
+            </div>
+          </div>
+          <div class="overview-side">
+            <div class="facts-block" id="factsBlock">
+              <h3 class="block-title">Key Facts</h3>
+              <div class="facts-list" id="factsList"></div>
+            </div>
+            <div class="contested-block" id="contestedBlock">
+              <h3 class="block-title">Contested Points <span class="block-hint">Where sources disagree</span></h3>
+              <div class="contested-list" id="contestedList"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ANALYSIS TAB -->
+      <div class="tab-panel" id="tab-analysis">
+        <div class="analysis-wrap">
+          <div class="analysis-summary" id="analysisSummaryFull"></div>
+        </div>
+      </div>
+
+      <!-- BIAS TAB -->
+      <div class="tab-panel" id="tab-bias">
+        <div class="bias-wrap">
+          <div class="bias-header">
+            <h3 class="block-title">Media Landscape</h3>
+            <span class="source-count-badge" id="sourceCountBadge"></span>
+          </div>
+          <div class="bias-meter-large">
+            <div class="bias-spectrum-labels">
+              <span>Far Left</span><span>Left</span><span>Center-Left</span>
+              <span>Center</span>
+              <span>Center-Right</span><span>Right</span><span>Far Right</span>
+            </div>
+            <div class="bias-track-large" id="biasMeterTrack"></div>
+            <div class="bias-gradient-bar"></div>
+          </div>
+          <p class="bias-note" id="biasNote"></p>
+          <div class="bias-legend">
+            <div class="legend-row">
+              <span class="legend-dot" style="background:#5b9cf6"></span><span>Far Left</span>
+              <span class="legend-dot" style="background:#7ab8f5"></span><span>Left</span>
+              <span class="legend-dot" style="background:#a8d1f5"></span><span>Center-Left</span>
+              <span class="legend-dot" style="background:#e8c547"></span><span>Center</span>
+              <span class="legend-dot" style="background:#f5b87a"></span><span>Center-Right</span>
+              <span class="legend-dot" style="background:#f58b5b"></span><span>Right</span>
+              <span class="legend-dot" style="background:#e85c47"></span><span>Far Right</span>
+              <span class="legend-dot" style="background:#9b7df5"></span><span>International</span>
+            </div>
+          </div>
+          <div class="bias-source-columns" id="biasSourceColumns"></div>
+        </div>
+      </div>
+
+      <!-- SOURCES TAB -->
+      <div class="tab-panel" id="tab-sources">
+        <div class="sources-wrap">
+          <div class="sources-toolbar">
+            <span class="sources-total" id="sourcesTotal"></span>
+            <div class="sources-filter" id="sourcesFilter"></div>
+          </div>
+          <div class="sources-grid" id="sourcesGrid"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="sidebar.js"></script>
+</body>
+</html>
