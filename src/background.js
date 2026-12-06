@@ -1,6 +1,7 @@
 // background.js — Service worker, handles Anthropic API calls
 
 const ANTHROPIC_API = 'https://api.anthropic.com/v1/messages';
+const MODEL = 'claude-sonnet-5-5'; // update here when Anthropic releases a newer model
 const SERPER_API = 'https://google.serper.dev/news';
 
 // ─── Message Router ──────────────────────────────────────────────────────────
@@ -200,7 +201,7 @@ ${article.body ? `Content:\n${article.body}` : '(No body text — use the title 
   }
 
   const requestBody = {
-    model: 'claude-sonnet-4-20250514',
+    model: MODEL,
     max_tokens: isDeep ? 3000 : 2000,
     system: isDeep ? systemPromptDeep : systemPromptQuick,
     messages: [{ role: 'user', content: userPrompt }]
@@ -227,7 +228,7 @@ ${article.body ? `\nContent excerpt:\n${article.body.slice(0, 1500)}` : ''}`;
 
   try {
     const rawText = await callAnthropic(apiKey, {
-      model: 'claude-sonnet-4-20250514',
+      model: MODEL,
       max_tokens: 300,
       system,
       messages: [{ role: 'user', content: userPrompt }]

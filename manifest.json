@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "PerspectiveShift",
   "version": "1.0.0",
-  "description": "Get the full picture. Research any news article across dozens of sources instantly.",
+  "description": "Analyze any news article across multiple sources and political perspectives.",
   "permissions": [
     "activeTab",
     "storage",
